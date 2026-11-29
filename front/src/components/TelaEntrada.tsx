@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fundoGradiente } from 'src/components/AdminLayout';
-import LogoIcone from 'src/components/LogoIcone';
 
 // Moldura do login e do cadastro: faixa azul com a marca e o formulário num card branco
 export default function TelaEntrada({ titulo, subtitulo, children }: { titulo: string; subtitulo: string; children: React.ReactNode }) {
@@ -11,7 +10,9 @@ export default function TelaEntrada({ titulo, subtitulo, children }: { titulo: s
     <KeyboardAvoidingView className="flex-1 bg-[#f5f7fb]" behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + 24 }} keyboardShouldPersistTaps="handled">
         <View className="px-6 pb-20 rounded-b-[32px] items-center" style={[fundoGradiente, { paddingTop: insets.top + 40 }]}>
-          <LogoIcone tamanho={72} />
+          <View className="w-14 h-14 rounded-2xl bg-white items-center justify-center">
+            <Text className="text-blue-700 font-extrabold text-lg">CS</Text>
+          </View>
           <Text className="text-white font-bold text-2xl mt-3">CleanSynk</Text>
           <Text className="text-blue-100 text-sm mt-1">Lavanderia sem fila, direto do celular</Text>
         </View>
