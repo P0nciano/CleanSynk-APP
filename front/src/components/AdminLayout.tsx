@@ -6,7 +6,6 @@ import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useAuth } from 'src/context/auth';
 import { getNotificacoes } from 'src/lib/api';
-import LogoIcone from 'src/components/LogoIcone';
 
 // Computador/tablet: layout de site (menu lateral + barra superior); celular: layout de app
 export function useLargo() {
@@ -37,7 +36,9 @@ export function AdminSidebar({ state, navigation }: BottomTabBarProps) {
   return (
     <View className="w-[270px] h-full bg-white border-r border-gray-200 px-4 pt-6 pb-4">
       <View className="flex-row items-center gap-3 px-2">
-        <LogoIcone tamanho={40} />
+        <View className="w-10 h-10 rounded-xl bg-blue-700 items-center justify-center" style={fundoGradiente}>
+          <Text className="text-white font-bold text-sm">CS</Text>
+        </View>
         <View>
           <Text className="text-gray-900 font-bold text-[17px]">CleanSynk</Text>
           <Text className="text-gray-400 text-xs">Painel Admin</Text>
@@ -131,7 +132,9 @@ function CabecalhoMobile() {
   return (
     <View className="bg-white border-b border-gray-200 px-4 pb-3 flex-row items-center justify-between" style={{ paddingTop: insets.top + 12 }}>
       <View className="flex-row items-center gap-2.5">
-        <LogoIcone tamanho={36} />
+        <View className="w-9 h-9 rounded-xl items-center justify-center" style={fundoGradiente}>
+          <Text className="text-white font-bold text-xs">CS</Text>
+        </View>
         <Text className="text-gray-900 font-bold text-[17px]">CleanSynk</Text>
       </View>
       <BotaoSino />
