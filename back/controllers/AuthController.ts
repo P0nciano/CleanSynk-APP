@@ -36,7 +36,8 @@ export class AuthController {
       const token = jwt.sign(
         { id: usuario.usuario_id, role: usuario.tipo },
         jwtSecret,
-        { expiresIn: "1h" },
+        // Igual ao login do admin: 1 h derrubava a sessão no meio do uso (o app sai sozinho quando vence)
+        { expiresIn: "24h" },
       );
 
       return res.status(200).json({

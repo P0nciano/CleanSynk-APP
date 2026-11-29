@@ -2,6 +2,9 @@ import { Request, Response } from "express";
 import { prisma, lavanderiasDo, adminDonoDaMaquina } from "../lib/prisma";
 import { AuthRequest } from "../middlewares/autentica";
 
+// Os únicos status que o app entende; qualquer outro deixaria a máquina sumida das contagens
+const STATUS_MAQUINA = ["LIVRE", "OCUPADA", "MANUTENCAO"];
+
 export class MaquinaController {
   async create(req: AuthRequest, res: Response) {
     try {
@@ -11,6 +14,9 @@ export class MaquinaController {
         return res.status(400).json({
           error: "lavanderia_id, numero e tipo são obrigatórios",
         });
+      }
+      if (status !== undefined && !STATUS_MAQUINA.includes(status)) {
+        return res.status(400).json({ error: "status deve ser LIVRE, OCUPADA ou MANUTENCAO" });
       }
 
       const lavanderia = await prisma.lavanderia.findUnique({
@@ -62,10 +68,10 @@ export class MaquinaController {
 
       const maquina = await prisma.maquina.findUnique({
         where: { maquina_id: maquinaId },
+        // Sem as reservas: qualquer usuário logado veria quem reservou e quando
         include: {
           lavanderia: true,
           precos: true,
-          reservas: true,
         },
       });
 
@@ -102,8 +108,8 @@ export class MaquinaController {
       const maquinaId = Number(req.params.id);
       const { status } = req.body;
 
-      if (!status) {
-        return res.status(400).json({ error: "status é obrigatório" });
+      if (!STATUS_MAQUINA.includes(status)) {
+        return res.status(400).json({ error: "status deve ser LIVRE, OCUPADA ou MANUTENCAO" });
       }
       if (!(await adminDonoDaMaquina(req, maquinaId))) {
         return res.status(403).json({ error: "Esta máquina não é sua" });

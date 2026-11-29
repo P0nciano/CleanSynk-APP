@@ -5,7 +5,7 @@ import CabecalhoTela from 'src/components/CabecalhoTela';
 
 const CUPONS = [
   { id: 1, codigo: 'PRIMEIRA30', desconto: '30% off', descricao: 'Na primeira lavagem', validade: '31/12/2026', usado: false },
-  { id: 2, codigo: 'FIDELIDADE10', desconto: '10% off', descricao: 'Para clientes frequentes', validade: '30/06/2026', usado: false },
+  { id: 2, codigo: 'FIDELIDADE10', desconto: '10% off', descricao: 'Para clientes frequentes', validade: '30/06/2027', usado: false },
   { id: 3, codigo: 'VERAO2025', desconto: '15% off', descricao: 'Promoção de verão', validade: '01/03/2025', usado: true },
 ];
 

@@ -13,6 +13,16 @@ type AuthContextValue = {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
+// Momento (ms) em que o JWT vence, lido do próprio token; token ilegível conta como vencido
+function expiraEm(token: string) {
+  try {
+    const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return Number(JSON.parse(atob(payload.padEnd(Math.ceil(payload.length / 4) * 4, "="))).exp) * 1000 || 0;
+  } catch {
+    return 0;
+  }
+}
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [token, setToken] = useState<string | null>(null);
@@ -50,6 +60,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await saveUser(dados);
     setUser(dados);
   }
+
+  // Token vencido: volta para o login em vez de deixar as telas falhando com "Token inválido ou expirado"
+  useEffect(() => {
+    if (!token) return;
+    const restante = expiraEm(token) - Date.now();
+    if (restante <= 0) { signOut(); return; }
+    // setTimeout aceita no máximo ~24,8 dias
+    const timer = setTimeout(signOut, Math.min(restante, 2 ** 31 - 1));
+    return () => clearTimeout(timer);
+  }, [token]);
 
   const value = useMemo<AuthContextValue>(
     () => ({ user, token, loading, signIn, signOut, atualizarUsuario }),

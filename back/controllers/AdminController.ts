@@ -43,7 +43,7 @@ export class AdminController {
     }
   }
 
-  async findAll(req: Request, res: Response) {
+  async findAll(_req: Request, res: Response) {
     try {
       const admins = await prisma.usuario.findMany({
         where: {

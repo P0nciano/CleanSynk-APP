@@ -166,12 +166,13 @@ export class PagamentoController {
     }
   }
 
-  async findByReserva(req: Request, res: Response) {
+  async findByReserva(req: AuthRequest, res: Response) {
     try {
       const reservaId = Number(req.params.reservaId);
 
       const pagamentos = await prisma.pagamento.findMany({
-        where: { reserva_id: reservaId },
+        // Só de reservas das lavanderias do admin
+        where: { reserva_id: reservaId, reserva: { maquina: { lavanderia: lavanderiasDo(req) } } },
         orderBy: { data_pagamento: "desc" },
       });
 

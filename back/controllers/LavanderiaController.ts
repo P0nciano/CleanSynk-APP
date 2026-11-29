@@ -317,11 +317,11 @@ export class LavanderiaController {
       const lavanderias = await prisma.lavanderia.findMany({
         where: lavanderiasDo(req),
         include: {
+          // Sem o e-mail do dono: clientes também listam as lavanderias
           proprietario: {
             select: {
               usuario_id: true,
               nome: true,
-              email: true,
             },
           },
           maquinas: true,
@@ -341,11 +341,11 @@ export class LavanderiaController {
       const lavanderia = await prisma.lavanderia.findUnique({
         where: { lavanderia_id: lavanderiaId },
         include: {
+          // Sem o e-mail do dono: clientes também listam as lavanderias
           proprietario: {
             select: {
               usuario_id: true,
               nome: true,
-              email: true,
             },
           },
           maquinas: {

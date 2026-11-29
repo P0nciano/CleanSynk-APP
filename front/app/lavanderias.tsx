@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, ActivityIndicator } from 'react-native';
 import Header from 'src/components/header';
 import { getLavanderias, type Lavanderia } from 'src/lib/api';
 import { useSearch } from 'src/context/search';

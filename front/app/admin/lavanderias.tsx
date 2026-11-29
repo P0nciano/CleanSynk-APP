@@ -124,16 +124,17 @@ export default function AdminLavanderias() {
   async function registrarManutencao(maquina: Maquina) {
     const novoStatus = maquina.status === 'MANUTENCAO' ? 'LIVRE' : 'MANUTENCAO';
     const label = novoStatus === 'MANUTENCAO' ? 'Registrar manutenção' : 'Liberar máquina';
-    Alert.alert(label, `Deseja alterar o status da Máquina ${maquina.numero} para ${novoStatus}?`, [
+    Alert.alert(label, `Deseja marcar a Máquina ${maquina.numero} como ${novoStatus === 'MANUTENCAO' ? 'em manutenção' : 'livre'}?`, [
       { text: 'Cancelar', style: 'cancel' },
       {
         text: 'Confirmar', onPress: async () => {
           const token = await getStoredToken();
-          await fetch(`${API}/maquinas/${maquina.maquina_id}/status`, {
+          const res = await fetch(`${API}/maquinas/${maquina.maquina_id}/status`, {
             method: 'PATCH',
             headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
             body: JSON.stringify({ status: novoStatus }),
-          });
+          }).catch(() => null);
+          if (!res?.ok) Alert.alert('Erro', 'Não foi possível alterar o status da máquina.');
           load();
         }
       }

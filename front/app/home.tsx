@@ -13,9 +13,9 @@ import { minhaPosicao, ordenarPorDistancia } from 'src/lib/localizacao';
 import { fundoGradiente } from 'src/components/AdminLayout';
 
 const OFERTAS = [
-  { id: 1, titulo: 'Ganhe 30% off', descricao: 'Na 1ª lavagem - Lavanderia Central', badge: 'Tempo Limitado' },
+  { id: 1, titulo: 'Ganhe 30% off', descricao: 'Na 1ª lavagem pelo app', badge: 'Tempo Limitado' },
   { id: 2, titulo: 'Leve 2, pague 1', descricao: 'Secagem grátis na segunda visita', badge: 'Promoção' },
-  { id: 3, titulo: 'Frete grátis', descricao: 'Na primeira retirada em domicílio', badge: 'Novidade' },
+  { id: 3, titulo: 'R$ 5 off', descricao: 'No programa Lava e Seca', badge: 'Novidade' },
 ];
 
 export default function Home() {
@@ -73,7 +73,7 @@ export default function Home() {
           <Text className="text-white text-xs font-semibold">Tempo limitado</Text>
         </View>
         <Text className="text-white text-[32px] font-extrabold mt-3">Ganhe 30% off</Text>
-        <Text className="text-blue-100 mt-1">Na 1ª lavagem · Lavanderia Central</Text>
+        <Text className="text-blue-100 mt-1">Na 1ª lavagem pelo app</Text>
         <TouchableOpacity onPress={() => navigation.navigate('MeusCupons')} className="bg-white self-start px-6 py-3 rounded-full mt-5">
           <Text className="text-blue-700 font-bold">Resgatar</Text>
         </TouchableOpacity>
