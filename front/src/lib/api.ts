@@ -14,6 +14,7 @@ export type Lavanderia = {
   preco_lavagem?: string | null;
   preco_secagem?: string | null;
   preco_lava_seca?: string | null;
+  foto_versao?: number; // 0 = sem foto
 };
 
 export type Maquina = {
@@ -38,7 +39,7 @@ export type Reserva = {
   data_inicio: string;
   data_fim: string;
   status: string;
-  maquina?: Maquina;
+  maquina?: Maquina & { lavanderia?: Lavanderia };
   pagamentos?: Pagamento[];
 };
 
@@ -47,6 +48,7 @@ export type Pagamento = {
   valor: number;
   status: string;
   metodo: string;
+  data_pagamento?: string;
 };
 
 export type Notificacao = {
@@ -139,6 +141,13 @@ export async function getReservasUsuario(usuarioId: number, token?: string) {
   return apiFetch<Reserva[]>(`/reservas/usuario/${usuarioId}`, { token });
 }
 
+// Horário já tomado de uma máquina (sem dados de quem reservou)
+export type Ocupacao = { maquina_id: number; data_inicio: string; data_fim: string };
+
+export async function getOcupacao(lavanderiaId: number, token?: string) {
+  return apiFetch<Ocupacao[]>(`/reservas/ocupacao/${lavanderiaId}`, { token });
+}
+
 export async function criarReserva(data: {
   maquina_id: number;
   usuario_id: number;
@@ -181,7 +190,7 @@ export async function getNotificacoes(token?: string) {
   return apiFetch<Notificacao[]>("/notificacoes", { token });
 }
 
-export async function updateUsuario(id: number, data: { nome?: string; email?: string; senha?: string }, token?: string) {
+export async function updateUsuario(id: number, data: { nome?: string; email?: string; senha?: string; senha_atual?: string }, token?: string) {
   return apiFetch<AuthUser>(`/usuarios/${id}`, { method: "PATCH", body: data, token });
 }
 
@@ -200,6 +209,23 @@ export function getPrograma(id: string) {
 export function precoNaLavanderia(id: string, lavanderia?: Lavanderia) {
   const proprio = lavanderia?.[`preco_${id}` as 'preco_lavagem'];
   return proprio != null ? Number(proprio) : getPrograma(id).valor;
+}
+
+// A versão na URL faz o app baixar de novo quando a foto mudar (o servidor guarda em cache)
+export function fotoDaLavanderia(l: Pick<Lavanderia, 'lavanderia_id' | 'foto_versao'>) {
+  return l.foto_versao ? `${API_URL}/lavanderias/${l.lavanderia_id}/foto?v=${l.foto_versao}` : null;
+}
+
+export async function getCidade(lat: number, lon: number, token?: string) {
+  return apiFetch<{ cidade: string; uf: string }>(`/lavanderias/cidade?lat=${lat}&lon=${lon}`, { token });
+}
+
+export async function salvarFotoLavanderia(id: number, foto: string | null, token?: string) {
+  return apiFetch<Lavanderia>(`/lavanderias/${id}/foto`, { method: "PATCH", body: { foto }, token });
+}
+
+export async function marcarNotificacaoLida(id: number, token?: string) {
+  return apiFetch<unknown>(`/notificacoes/${id}/lida`, { method: "PATCH", token });
 }
 
 export async function salvarPrecosLavanderia(id: number, precos: Partial<Record<'preco_lavagem' | 'preco_secagem' | 'preco_lava_seca', number | null>>, token?: string) {

@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Response } from "express";
 import { prisma, lavanderiasDo } from "../lib/prisma";
 import { AuthRequest } from "../middlewares/autentica";
 

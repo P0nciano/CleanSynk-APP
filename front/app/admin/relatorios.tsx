@@ -4,7 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { AdminPagina, Card, useLargo } from 'src/components/AdminLayout';
 import { getStoredToken } from 'src/lib/auth';
-import { somaPagos } from 'src/lib/api';
+import { PROGRAMAS, somaPagos } from 'src/lib/api';
 import { CardReceita, formatarReais } from './home';
 import { PainelOcorrencias } from './AssistenteIA';
 
@@ -73,10 +73,11 @@ export default function AdminRelatorios() {
           return { nome: lav.nome, receita: lavReceita, reservas: lavReservas.length };
         });
 
-        // Uso por programa (tipo de máquina)
+        // Uso por programa: a reserva não guarda o programa, a duração identifica qual foi (igual ao detalhe da reserva)
         const tipoMap: Record<string, ProgramaStat> = {};
         rs.forEach((r) => {
-          const tipo = r.maquina?.tipo ?? 'Outros';
+          const minutos = Math.round((new Date(r.data_fim).getTime() - new Date(r.data_inicio).getTime()) / 60_000);
+          const tipo = PROGRAMAS.find((p) => p.minutos === minutos)?.nome ?? 'Outros';
           if (!tipoMap[tipo]) tipoMap[tipo] = { tipo, count: 0, total: 0 };
           tipoMap[tipo].count += 1;
           tipoMap[tipo].total += somaPagos(r);

@@ -91,6 +91,8 @@ export class PagamentoController {
           },
         }],
         payment_intent_data: { metadata: cobranca.metadata },
+        // O Stripe exige no mínimo 30 min; quem pagar depois do PRAZO_PAGAMENTO_MIN cai numa reserva cancelada e é estornado no webhook
+        expires_at: Math.floor(Date.now() / 1000) + 31 * 60,
         success_url: `${site}/?pagamento=sucesso`,
         cancel_url: `${site}/?cancelar_reserva=${cobranca.metadata.reserva_id}`,
       });
@@ -118,7 +120,19 @@ export class PagamentoController {
         const reservaId = intent.metadata?.reserva_id ? Number(intent.metadata.reserva_id) : undefined;
         const amount = (intent.amount_received ?? intent.amount) / 100;
 
-        if (reservaId) {
+        const reservaPaga = reservaId ? await prisma.reserva.findUnique({ where: { reserva_id: reservaId } }) : null;
+        // Pagou depois que a reserva já tinha sido cancelada (prazo vencido): devolve o dinheiro
+        if (reservaPaga?.status === "CANCELADA") {
+          await stripe.refunds.create({ payment_intent: intent.id }).catch((e) => {
+            if (e?.code !== "charge_already_refunded") throw e;
+          });
+          await prisma.pagamento.create({
+            data: { reserva_id: reservaPaga.reserva_id, valor: amount, status: "ESTORNADO", metodo: "stripe", data_pagamento: new Date() },
+          });
+          await prisma.notificacao.create({
+            data: { usuario_id: reservaPaga.usuario_id, mensagem: `Pagamento devolvido: a reserva #${reservaPaga.reserva_id} já tinha expirado` },
+          });
+        } else if (reservaId) {
           const pagamentoExistente = await prisma.pagamento.findFirst({
             where: { reserva_id: reservaId, status: "PAGO", metodo: "stripe" },
           });
@@ -152,12 +166,13 @@ export class PagamentoController {
     }
   }
 
-  async findByReserva(req: Request, res: Response) {
+  async findByReserva(req: AuthRequest, res: Response) {
     try {
       const reservaId = Number(req.params.reservaId);
 
       const pagamentos = await prisma.pagamento.findMany({
-        where: { reserva_id: reservaId },
+        // Só de reservas das lavanderias do admin
+        where: { reserva_id: reservaId, reserva: { maquina: { lavanderia: lavanderiasDo(req) } } },
         orderBy: { data_pagamento: "desc" },
       });
 
