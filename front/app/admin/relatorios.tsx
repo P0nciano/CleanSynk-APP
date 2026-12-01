@@ -13,13 +13,14 @@ const API = process.env.EXPO_PUBLIC_API_URL?.replace(/\/$/, '');
 type LavanderiaStat = { nome: string; receita: number; reservas: number };
 type ProgramaStat = { tipo: string; count: number; total: number };
 
-function BarRow({ label, valor, max, cor }: { label: string; valor: number; max: number; cor: string }) {
-  const pct = max > 0 ? (valor / max) * 100 : 0;
+// Fatia do total: a barra e o % mostram quanto o programa representa de todas as reservas
+function BarRow({ label, valor, total, cor }: { label: string; valor: number; total: number; cor: string }) {
+  const pct = total > 0 ? (valor / total) * 100 : 0;
   return (
     <View className="mb-3">
       <View className="flex-row justify-between mb-1">
         <Text className="text-gray-700 text-sm">{label}</Text>
-        <Text className="text-gray-500 text-sm">{pct.toFixed(0)}%</Text>
+        <Text className="text-gray-500 text-sm">{valor} {valor === 1 ? 'reserva' : 'reservas'} · {pct.toFixed(0)}%</Text>
       </View>
       <View className="bg-gray-100 rounded-full h-3">
         <View style={{ width: `${pct}%`, backgroundColor: cor, height: 12, borderRadius: 6 }} />
@@ -97,7 +98,7 @@ export default function AdminRelatorios() {
     load();
   }, []));
 
-  const maxProg = Math.max(...programas.map((p) => p.count), 1);
+  const totalProg = programas.reduce((acc, p) => acc + p.count, 0);
 
   return (
     <AdminPagina titulo="Relatórios" subtitulo="Veja o desempenho das lavanderias e registre ocorrências para a IA analisar.">
@@ -117,7 +118,7 @@ export default function AdminRelatorios() {
                 {programas.length === 0 ? (
                   <Text className="text-gray-400 text-sm">Sem dados</Text>
                 ) : (
-                  programas.map((p) => <BarRow key={p.tipo} label={p.tipo} valor={p.count} max={maxProg} cor="#1d4ed8" />)
+                  programas.map((p) => <BarRow key={p.tipo} label={p.tipo} valor={p.count} total={totalProg} cor="#1d4ed8" />)
                 )}
               </Card>
 
