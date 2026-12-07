@@ -120,43 +120,34 @@ export class PagamentoController {
         const reservaId = intent.metadata?.reserva_id ? Number(intent.metadata.reserva_id) : undefined;
         const amount = (intent.amount_received ?? intent.amount) / 100;
 
-        const reservaPaga = reservaId ? await prisma.reserva.findUnique({ where: { reserva_id: reservaId } }) : null;
-        // Pagou depois que a reserva já tinha sido cancelada (prazo vencido): devolve o dinheiro
-        if (reservaPaga?.status === "CANCELADA") {
-          await stripe.refunds.create({ payment_intent: intent.id }).catch((e) => {
-            if (e?.code !== "charge_already_refunded") throw e;
-          });
-          await prisma.pagamento.create({
-            data: { reserva_id: reservaPaga.reserva_id, valor: amount, status: "ESTORNADO", metodo: "stripe", data_pagamento: new Date() },
-          });
-          await prisma.notificacao.create({
-            data: { usuario_id: reservaPaga.usuario_id, mensagem: `Pagamento devolvido: a reserva #${reservaPaga.reserva_id} já tinha expirado` },
-          });
-        } else if (reservaId) {
-          const pagamentoExistente = await prisma.pagamento.findFirst({
-            where: { reserva_id: reservaId, status: "PAGO", metodo: "stripe" },
-          });
+        if (reservaId) {
+          await prisma.$transaction(async (tx) => {
+            // Trava a reserva: webhooks simultâneos do mesmo pagamento viram uma fila, e o seguinte já encontra o registro do anterior
+            await tx.$queryRaw`SELECT 1 FROM reserva WHERE reserva_id = ${reservaId} FOR UPDATE`;
+            const reserva = await tx.reserva.findUniqueOrThrow({ where: { reserva_id: reservaId } });
+            const cancelada = reserva.status === "CANCELADA";
 
-          if (!pagamentoExistente) {
-            await prisma.pagamento.create({
-              data: {
-                reserva_id: reservaId,
-                valor: amount,
-                status: "PAGO",
-                metodo: "stripe",
-                data_pagamento: new Date(),
-              },
-            });
-
-            await prisma.reserva.update({ where: { reserva_id: reservaId }, data: { status: "PAGA" } });
-
-            const reserva = await prisma.reserva.findUnique({ where: { reserva_id: reservaId } });
-            if (reserva) {
-              await prisma.notificacao.create({
-                data: { usuario_id: reserva.usuario_id, mensagem: "Pagamento recebido via Stripe" },
+            // Pagou depois que a reserva já tinha sido cancelada (prazo vencido): devolve o dinheiro
+            if (cancelada) {
+              await stripe.refunds.create({ payment_intent: intent.id }).catch((e) => {
+                if (e?.code !== "charge_already_refunded") throw e;
               });
             }
-          }
+
+            const status = cancelada ? "ESTORNADO" : "PAGO";
+            if (await tx.pagamento.findFirst({ where: { reserva_id: reservaId, status, metodo: "stripe" } })) return;
+
+            await tx.pagamento.create({
+              data: { reserva_id: reservaId, valor: amount, status, metodo: "stripe", data_pagamento: new Date() },
+            });
+            if (!cancelada) await tx.reserva.update({ where: { reserva_id: reservaId }, data: { status: "PAGA" } });
+            await tx.notificacao.create({
+              data: {
+                usuario_id: reserva.usuario_id,
+                mensagem: cancelada ? `Pagamento devolvido: a reserva #${reservaId} já tinha expirado` : "Pagamento recebido via Stripe",
+              },
+            });
+          }, { timeout: 20_000 }); // folga para a chamada de estorno ao Stripe
         }
       }
 
