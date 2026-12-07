@@ -3,7 +3,7 @@
 Sistema web e móvel para **reservar máquinas em lavanderias self-service**, pagar on-line e acompanhar a lavagem, com um **painel para o dono da lavanderia** gerenciar máquinas, preços, receita e ocorrências.
 
 Projeto de Desenvolvimento II · Análise e Desenvolvimento de Sistemas · UniSenac Pelotas
-Autores: **Felipe Ponciano** e **Lucas Devantier**
+Autores: **Felipe Ponciano de Almeida** e **Lucas Devantier Pinto**
 
 ---
 
@@ -22,6 +22,7 @@ O sistema está publicado e funciona no navegador do computador e do celular.
 |---|---|---|
 | Cliente | `joao@teste.com` | `123456` |
 | Administrador (dono da Bigo Lavanderia) | `Felipe@teste.com` | `@84Felipee` |
+| Administrador (dono da Lavô e da Lavanderia Centro) | `Lucas@teste.com` | `123456` |
 
 Também é possível criar uma conta de **Cliente** na tela de cadastro. Para ver no painel do administrador a reserva feita como cliente, reserve uma máquina da **Bigo Lavanderia**.
 
